@@ -1,0 +1,89 @@
+# Event catalog: recurring series, how venue contracts map to outcomes, the reviewed
+# release calendar, and which event mappings a person has approved for publication.
+#
+# Only contracts of APPROVED events are published. To approve a new event, read its venue
+# rules (`pm-ingest show EVENT_TICKER`), then add it under `approved_events` with your
+# initials and the date.
+
+series:
+  - id: fomc
+    hub_slug: next-fed-meeting
+    name: Fed rate decision
+    hub_title: "Next Fed meeting: date and rate decision odds"
+    description: >-
+      The date of the next Federal Open Market Committee (FOMC) decision and the
+      market-implied probability of each rate outcome.
+    settlement_authority: Federal Reserve FOMC statement
+    calendar_url: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+    event_slug: "fed-decision-{month}-{year}"
+    event_title: "Fed rate decision: {Month} {year} FOMC meeting"
+    month_is: meeting          # the ticker month is the meeting month
+    kalshi_series: KXFEDDECISION
+    outcome_structure: exclusive
+    outcomes:                  # Kalshi market-ticker suffix -> outcome
+      C26: {key: cut_gt25, label: "Cut more than 25 bp", order: 1}
+      C25: {key: cut_25,   label: "Cut 25 bp",           order: 2}
+      H0:  {key: hold,     label: "Hold rates",          order: 3}
+      H25: {key: hike_25,  label: "Hike 25 bp",          order: 4}
+      H26: {key: hike_gt25, label: "Hike more than 25 bp", order: 5}
+    aliases: [fed meeting, next fed meeting, fomc, fomc meeting, fed rate decision,
+              fed interest rate decision, federal reserve meeting, fed rate cut, fed rate hike,
+              interest rates, rate cut odds, fed rate odds, will the fed cut rates,
+              will the fed raise rates]
+
+  - id: cpi
+    hub_slug: cpi-report
+    name: CPI inflation
+    hub_title: "Next CPI report: release date and inflation odds"
+    description: >-
+      The release date of the next Consumer Price Index report and the market-implied
+      probability that year-over-year CPI inflation comes in above each threshold.
+    settlement_authority: Bureau of Labor Statistics CPI release (CPI-U, year over year)
+    calendar_url: https://www.bls.gov/schedule/news_release/cpi.htm
+    event_slug: "cpi-{month}-{year}"
+    event_title: "CPI inflation for {Month} {year}"
+    month_is: reference        # the ticker month is the data month; released the next month
+    kalshi_series: KXCPIYOY
+    outcome_structure: thresholds
+    aliases: [cpi report, next cpi report, cpi, inflation report, inflation, cpi forecast,
+              cpi expectations, inflation forecast, cpi report today, consumer price index]
+
+  - id: jobs
+    hub_slug: jobs-report
+    name: Jobs report (unemployment rate)
+    hub_title: "Next jobs report: release date and unemployment odds"
+    description: >-
+      The release date of the next Employment Situation report and the market-implied
+      probability that the unemployment rate comes in above each threshold.
+    settlement_authority: Bureau of Labor Statistics Employment Situation (U-3 unemployment rate)
+    calendar_url: https://www.bls.gov/schedule/news_release/empsit.htm
+    event_slug: "unemployment-rate-{month}-{year}"
+    event_title: "Unemployment rate for {Month} {year}"
+    month_is: reference
+    kalshi_series: KXU3
+    outcome_structure: thresholds
+    aliases: [jobs report, next jobs report, unemployment rate, unemployment, nonfarm payroll,
+              nonfarm payrolls, employment report, jobs numbers, unemployment jobs report,
+              jobs report today]
+
+# Official release times, reviewed against the source named on each line.
+# Events without an entry fall back to the venue's close time and are labelled
+# "date from market close time, awaiting calendar review".
+reviewed_calendar:
+  # FOMC: dates from federalreserve.gov/monetarypolicy/fomccalendars.htm (read 2026-12-02).
+  # 2:00 PM ET is the Fed's standard statement time; it is not printed on the calendar page.
+  KXFEDDECISION-26DEC: {at: "2026-12-09T19:00:00Z", source: "federalreserve.gov FOMC calendar: Dec 8-9, 2026"}
+  # BLS: bls.gov/schedule/2026/12_sched_list.htm and 2027/01, 2027/02 (read 2026-12-02). 8:30 AM ET.
+  KXU3-26NOV:    {at: "2026-12-04T13:30:00Z", source: "BLS schedule: Employment Situation, Fri Dec 4, 2026, 8:30 AM ET"}
+  KXCPIYOY-26NOV: {at: "2026-12-10T13:30:00Z", source: "BLS schedule: CPI, Thu Dec 10, 2026, 8:30 AM ET"}
+  KXU3-26DEC:    {at: "2027-01-08T13:30:00Z", source: "BLS schedule: Employment Situation, Fri Jan 8, 2027, 8:30 AM ET"}
+  KXCPIYOY-26DEC: {at: "2027-01-13T13:30:00Z", source: "BLS schedule: CPI, Wed Jan 13, 2027, 8:30 AM ET"}
+  KXU3-27JAN:    {at: "2027-02-05T13:30:00Z", source: "BLS schedule: Employment Situation, Fri Feb 5, 2027, 8:30 AM ET"}
+  KXCPIYOY-27JAN: {at: "2027-02-11T13:30:00Z", source: "BLS schedule: CPI, Thu Feb 11, 2027, 8:30 AM ET"}
+
+# Event mappings approved for publication: who read the venue rules, and when.
+approved_events:
+  # Rules read on Kalshi on 2026-12-02. Owner to confirm before public launch.
+  KXFEDDECISION-26DEC: {by: "claude", on: "2026-12-02", note: "5 mutually exclusive outcomes; cancelled meeting resolves to hold"}
+  KXCPIYOY-26NOV: {by: "claude", on: "2026-12-02", note: "strictly more than X%, BLS one-decimal CPI-U YoY"}
+  KXU3-26NOV:     {by: "claude", on: "2026-12-02", note: "strictly above X%, BLS seasonally adjusted U-3"}

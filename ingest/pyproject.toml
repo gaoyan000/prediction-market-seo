@@ -1,0 +1,12 @@
+[project]
+name = "pm-ingest"
+version = "0.1.0"
+description = "Kalshi ingestion, quality gates and probability snapshots"
+requires-python = ">=3.11"
+dependencies = ["psycopg[binary]>=3.2", "PyYAML>=6.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
