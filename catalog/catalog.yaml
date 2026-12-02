@@ -14,6 +14,10 @@ series:
       The date of the next Federal Open Market Committee (FOMC) decision and the
       market-implied probability of each rate outcome.
     settlement_authority: Federal Reserve FOMC statement
+    settlement_summary: >-
+      Settles on the change to the federal funds target range announced in the FOMC
+      statement on the meeting date. Exactly one outcome resolves Yes. If the scheduled
+      meeting is cancelled, "Hold rates" resolves Yes.
     calendar_url: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
     event_slug: "fed-decision-{month}-{year}"
     event_title: "Fed rate decision: {Month} {year} FOMC meeting"
@@ -39,6 +43,10 @@ series:
       The release date of the next Consumer Price Index report and the market-implied
       probability that year-over-year CPI inflation comes in above each threshold.
     settlement_authority: Bureau of Labor Statistics CPI release (CPI-U, year over year)
+    settlement_summary: >-
+      Each threshold settles Yes if the 12-month change in CPI for the reference month, as
+      published by BLS to one decimal place, is strictly greater than the threshold. If a
+      government shutdown delays the release, settlement waits for it (up to six months).
     calendar_url: https://www.bls.gov/schedule/news_release/cpi.htm
     event_slug: "cpi-{month}-{year}"
     event_title: "CPI inflation for {Month} {year}"
@@ -56,6 +64,10 @@ series:
       The release date of the next Employment Situation report and the market-implied
       probability that the unemployment rate comes in above each threshold.
     settlement_authority: Bureau of Labor Statistics Employment Situation (U-3 unemployment rate)
+    settlement_summary: >-
+      Each threshold settles Yes if the seasonally adjusted U-3 unemployment rate for the
+      reference month, as published by BLS in the Employment Situation report, is strictly
+      above the threshold.
     calendar_url: https://www.bls.gov/schedule/news_release/empsit.htm
     event_slug: "unemployment-rate-{month}-{year}"
     event_title: "Unemployment rate for {Month} {year}"

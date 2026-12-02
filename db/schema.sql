@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS event_series (
     hub_title     text NOT NULL,                  -- searcher's words, used as <title>
     description   text NOT NULL,
     settlement_authority text NOT NULL,           -- e.g. 'Federal Reserve FOMC statement'
+    settlement_summary text NOT NULL DEFAULT '',  -- plain-language summary, reviewed by a person
     calendar_url  text NOT NULL,                  -- official calendar
     updated_at    timestamptz NOT NULL DEFAULT now()
 );
@@ -120,3 +121,6 @@ CREATE TABLE IF NOT EXISTS unanswered_queries (
     query         text NOT NULL,
     asked_at      timestamptz NOT NULL DEFAULT now()
 );
+
+-- Migrations for databases created before a column existed.
+ALTER TABLE event_series ADD COLUMN IF NOT EXISTS settlement_summary text NOT NULL DEFAULT '';

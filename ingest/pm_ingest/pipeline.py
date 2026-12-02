@@ -106,7 +106,7 @@ def event_row(series: dict, event: dict, catalog: dict) -> dict:
         "scheduled_at": scheduled_at,
         "calendar_reviewed": calendar_reviewed,
         "outcome_structure": series["outcome_structure"],
-        "resolution_note": first.get("rules_primary"),
+        "resolution_note": first.get("rules_secondary") or None,
         "venue_event_ticker": ticker,
         "approved": ticker in (catalog.get("approved_events") or {}),
     }
@@ -117,14 +117,16 @@ def event_row(series: dict, event: dict, catalog: dict) -> dict:
 def upsert_series(cur, series: dict) -> None:
     cur.execute(
         """INSERT INTO event_series (id, hub_slug, name, hub_title, description,
-               settlement_authority, calendar_url)
-           VALUES (%s,%s,%s,%s,%s,%s,%s)
+               settlement_authority, settlement_summary, calendar_url)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
            ON CONFLICT (id) DO UPDATE SET hub_slug=EXCLUDED.hub_slug, name=EXCLUDED.name,
                hub_title=EXCLUDED.hub_title, description=EXCLUDED.description,
                settlement_authority=EXCLUDED.settlement_authority,
+               settlement_summary=EXCLUDED.settlement_summary,
                calendar_url=EXCLUDED.calendar_url, updated_at=now()""",
         (series["id"], series["hub_slug"], series["name"], series["hub_title"],
-         series["description"].strip(), series["settlement_authority"], series["calendar_url"]))
+         series["description"].strip(), series["settlement_authority"],
+         series.get("settlement_summary", "").strip(), series["calendar_url"]))
 
 
 def upsert_event(cur, ev: dict, series: dict) -> None:
